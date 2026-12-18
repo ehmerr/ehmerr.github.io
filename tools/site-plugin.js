@@ -54,11 +54,11 @@ function notFoundPage({ c, url }) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
-<meta name="theme-color" content="#0A0C0F" />
+<meta name="theme-color" content="#020B0D" />
 <title>404 · pod not found · ${esc(site.name)}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <style>
-  :root { color-scheme: dark; --bg: #0a0c0f; --panel: #11151b; --line: #1f2630; --text: #e7ecf2; --dim: #8b95a3; --accent: #6ef0b4; --err: #ff7a7a; }
+  :root { color-scheme: dark; --bg: #020b0d; --panel: #04171a; --line: #12343a; --text: #f2f7f8; --dim: #7f9699; --accent: #2fd3df; --err: #ff7a7a; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--text);
          font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -133,7 +133,7 @@ export default function sitePlugin() {
           },
         ];
 
-        // Visitors without JavaScript can read everything, but the contact details sit behind a game.
+        // Visitors without JavaScript can read everything; this line just puts the contact links up top.
         const links = [
           contact.email && `<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>`,
           contact.linkedin && `<a href="${esc(contact.linkedin)}">LinkedIn</a>`,
@@ -141,14 +141,14 @@ export default function sitePlugin() {
         ].filter(Boolean).join(' · ');
         tags.push({
           tag: 'noscript',
-          children: `<p class="noscript mono">JavaScript is off: everything is readable, but the games won't run.${links ? ` Contact: ${links}` : ''}</p>`,
+          children: `<p class="noscript mono">JavaScript is off: everything is readable, but the project pop-ups won't open.${links ? ` Contact: ${links}` : ''}</p>`,
           injectTo: 'body-prepend',
         });
 
         if (isBuild && ctx.bundle) {
-          // Preload the two font files the first screen needs (latin, variable weight).
+          // Preload the font files the first screen needs: the script heading, the body text and the mono labels (latin).
           for (const f of Object.keys(ctx.bundle)) {
-            if (/(space-grotesk|jetbrains-mono)-latin-wght-normal-[\w-]+\.woff2$/.test(f)) {
+            if (/(lobster-latin-400-normal|(figtree|jetbrains-mono)-latin-wght-normal)-[\w-]+\.woff2$/.test(f)) {
               tags.push({ tag: 'link', attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' });
             }
           }

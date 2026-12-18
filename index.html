@@ -3,24 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0A0C0F" />
+    <meta name="theme-color" content="#020B0D" />
     <!-- Title, description, link-preview tags, JSON-LD and the no-JavaScript note are added from content.yaml by tools/site-plugin.js -->
     <script>
-      // Runs before the first paint (keep it small, plain and in sync with src/main.jsx):
+      // Runs before the first paint (keep it small and plain):
       //  · js-motion: lets CSS hide things that animate in (skipped under reduced motion)
-      //  · boot-on: show the boot screen on the first page view of this session
-      //  · the accent colour the visitor picked last time
       //  · a failsafe: if the app hasn't started after 8 s, show everything without animation
       (function () {
         var d = document.documentElement, calm = false;
         try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
         if (!calm) d.classList.add('js-motion');
-        try { if (!calm && !sessionStorage.getItem('ahmar.booted')) d.classList.add('boot-on'); } catch (e) {}
-        try {
-          var a = JSON.parse(localStorage.getItem('ahmar.accentVars'));
-          if (a && a[0]) { d.style.setProperty('--accent', a[0]); d.style.setProperty('--accent-rgb', a[1]); }
-        } catch (e) {}
-        setTimeout(function () { if (!window.__appStarted) d.classList.remove('js-motion', 'boot-on'); }, 8000);
+        setTimeout(function () { if (!window.__appStarted) d.classList.remove('js-motion'); }, 8000);
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

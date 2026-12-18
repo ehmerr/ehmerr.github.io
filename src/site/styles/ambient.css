@@ -1,0 +1,57 @@
+/* The quiet layers around the page: soft light drifting behind everything, a glow that follows the mouse,
+   film grain over the top, and the scroll line. All decoration: nothing here can be clicked or read.
+   Stacking: light 0 (under the grid lines and the content) · grain 30 · scroll line 50 · project pop-up 100. */
+
+/* ─── Light behind the page ────────────────────────────────────────────────── */
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; contain: strict; }
+/* Each glow is drawn small and scaled up (it is only a soft gradient), which keeps it cheap to move. */
+.ambient-glow { position: absolute; border-radius: 50%; scale: 2; will-change: transform; }
+.ambient-glow.g1 {
+  left: 2vmax; top: -6vmax; width: 30vmax; height: 30vmax;
+  background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.085), rgba(var(--teal-rgb), 0.028) 52%, transparent);
+  translate: 0 calc(var(--sp, 0) * -46vh);
+}
+.ambient-glow.g2 {
+  right: -2vmax; top: 34vh; width: 27vmax; height: 27vmax;
+  background: radial-gradient(closest-side, rgba(24, 142, 198, 0.1), rgba(24, 142, 198, 0.032) 52%, transparent);
+  translate: 0 calc(var(--sp, 0) * -58vh);
+}
+.ambient-glow.g3 {
+  left: 22vw; top: 104vh; width: 32vmax; height: 32vmax;
+  background: radial-gradient(closest-side, rgba(22, 190, 172, 0.085), rgba(22, 190, 172, 0.028) 52%, transparent);
+  translate: 0 calc(var(--sp, 0) * -92vh);
+}
+html.js-motion .ambient-glow.g1 { animation: ambient-a 38s ease-in-out infinite alternate; }
+html.js-motion .ambient-glow.g2 { animation: ambient-b 47s ease-in-out infinite alternate; }
+html.js-motion .ambient-glow.g3 { animation: ambient-c 55s ease-in-out infinite alternate; }
+@keyframes ambient-a { from { transform: translate3d(-2vw, 0, 0) scale(1); } to { transform: translate3d(4vw, 3vh, 0) scale(1.14); } }
+@keyframes ambient-b { from { transform: translate3d(1vw, 2vh, 0) scale(1.1); } to { transform: translate3d(-5vw, -4vh, 0) scale(0.94); } }
+@keyframes ambient-c { from { transform: translate3d(-3vw, 1vh, 0) scale(0.96); } to { transform: translate3d(4vw, -4vh, 0) scale(1.1); } }
+
+/* ─── Light that follows the mouse (Ambient.jsx moves it; mouse and trackpad only) ─ */
+.ambient-pointer { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .ambient-pointer {
+    display: block; position: absolute; left: -340px; top: -340px; width: 680px; height: 680px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.1), rgba(var(--teal-rgb), 0.035) 48%, transparent);
+    opacity: 0; transition: opacity 0.7s ease; will-change: transform;
+  }
+  html.js-motion .ambient-pointer.on { opacity: 1; }
+}
+
+/* ─── Film grain ───────────────────────────────────────────────────────────── */
+.ambient-grain {
+  position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.7 0 0 0 -0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* ─── Scroll line: how far down the page you are (Ambient.jsx moves it) ────── */
+.scroll-line { display: none; }
+html.js-motion .scroll-line { display: block; position: fixed; left: 0; right: 0; top: 0; z-index: 50; height: 2px; pointer-events: none; }
+.scroll-line span {
+  display: block; height: 100%; border-radius: 0 2px 2px 0; opacity: 0;
+  background: linear-gradient(90deg, rgba(var(--teal-rgb), 0.2), var(--teal) 78%, #dafcff);
+  box-shadow: 0 0 12px rgba(var(--teal-rgb), 0.65);
+  transform: translate3d(-100%, 0, 0); transition: opacity 0.3s ease; will-change: transform;
+}

@@ -1,13 +1,15 @@
 import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
-import App from './App.jsx';
 // Fonts are served from the site itself (no Google Fonts request); the build preloads the latin files.
-import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource/lobster/latin-400.css';
+import '@fontsource-variable/figtree/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
-import './styles/tokens.css';
-import './styles/base.css';
+import '@fontsource-variable/jetbrains-mono/wght-italic.css';
+// The shared stylesheet comes before the app, so each section's own stylesheet (imported by its component) can override it.
+import './site/styles/base.css';
+import App from './App.jsx';
 
-// The <head> script in index.html has already set html.js-motion / html.boot-on; this tells its failsafe we're running.
+// The <head> script in index.html has already set html.js-motion; this tells its failsafe we're running.
 window.__appStarted = true;
 
 const root = document.getElementById('root');

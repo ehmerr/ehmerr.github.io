@@ -1,0 +1,241 @@
+/* ─── Experience & Education ───────────────────────────────────────────────── */
+.xp { display: grid; grid-template-columns: 1fr 2.4fr 1.25fr; gap: 24px; align-items: stretch; }
+.xp-side { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-width: 0; }
+.xp-intro { margin: 0; color: var(--text-2); font-size: 16px; padding-top: 6px; }
+
+/* A faint commit graph in the empty space under the intro (decoration, wide screens only). */
+/* Its main line sits on the left edge of the column and runs on down to "What I shipped", where the tab list's rail picks it up. */
+.xp-graph { flex: none; width: 200px; height: 300px; margin-left: -6px; overflow: visible; opacity: 0.5; }
+.xp-g-line { stroke: rgba(var(--teal-rgb), 0.6); stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1; }
+.xp-g-nodes circle { fill: var(--bg); stroke: rgba(var(--teal-rgb), 0.85); stroke-width: 1.3; transform-box: fill-box; transform-origin: center; }
+.xp-g-nodes .head { fill: var(--teal); stroke: var(--teal); }
+html.js-motion .xp-side .xp-g-line { stroke-dashoffset: 1; transition: stroke-dashoffset 1.9s var(--ease-out) 0.25s; }
+html.js-motion .xp-side .xp-g-line.b { transition-delay: 0.65s; }
+html.js-motion .xp-side .xp-g-line.c { transition-delay: 1.15s; }
+html.js-motion .xp-side.in .xp-g-line { stroke-dashoffset: 0; }
+html.js-motion .xp-side .xp-g-nodes circle { scale: 0; transition: scale 0.5s var(--ease-spring); transition-delay: calc(450ms + var(--n) * 170ms); }
+html.js-motion .xp-side.in .xp-g-nodes circle { scale: 1; }
+
+/* ─── The timeline card ────────────────────────────────────────────────────── */
+.xp-card { background: linear-gradient(180deg, #021013, #010809); padding: 30px 32px; --t0: 380ms; --dt: 230ms; }
+.xp-card::before { content: ''; position: absolute; left: -60px; top: -90px; width: 300px; height: 220px; background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.16), transparent); pointer-events: none; }
+.xp-time { position: relative; z-index: 1; }
+.xp-time h3 { position: relative; margin: 0 0 4px; padding-left: 34px; }
+.xp-time .xp-rows + h3 { margin-top: 26px; }
+.xp-rows { margin: 0; }
+.xp-row { --y: calc(14px + 0.8em); position: relative; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; padding: 14px 0 14px 34px; font-size: 16px; }
+.xp-row + .xp-row::after { content: ''; position: absolute; left: 34px; right: 0; top: 0; height: 1px; background: var(--line); }
+.xp-row dt { color: var(--text); }
+.xp-what { display: block; text-wrap: balance; }
+.xp-row small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); }
+.xp-row dd { margin: 0; color: var(--text-2); }
+.xp-row dd .mono { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); }
+.xp-row.is-now dd .mono { color: var(--teal); }
+
+/* The rail: one piece per row, plus one beside the "Education" heading, so it runs unbroken from the first dot to the last. */
+.xp-row::before, .xp-time h3.is-mid::before {
+  content: ''; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; transform-origin: 50% 0;
+  background: rgba(var(--teal-rgb), calc(0.6 - var(--s, 0) * 0.1));
+}
+.xp-time h3.is-mid::before { top: -26px; bottom: -4px; }
+.xp-row.is-first::before { top: var(--y); }
+.xp-row.is-last::before { bottom: auto; height: var(--y); }
+.xp-row.is-first.is-last::before { content: none; }
+.xp-node {
+  position: absolute; left: 0; top: calc(var(--y) - 5.5px); width: 11px; height: 11px; border-radius: 50%;
+  border: 1.5px solid rgba(var(--teal-rgb), 0.75); background: #021013;
+}
+.xp-row.is-now .xp-node { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 4px rgba(var(--teal-rgb), 0.14), 0 0 16px rgba(var(--teal-rgb), 0.75); }
+.xp-row.is-now .xp-node::after { content: ''; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid var(--teal); opacity: 0; }
+
+/* Motion: the card fades up, then the rail runs down it, each dot pops as the rail reaches it and its row slides in. */
+html.js-motion .xp-card .xp-row::before, html.js-motion .xp-card h3.is-mid::before { transform: scaleY(0); transition: transform 0.26s linear; transition-delay: calc(var(--t0) + var(--s, 0) * var(--dt)); }
+html.js-motion .xp-card.in .xp-row::before, html.js-motion .xp-card.in h3.is-mid::before { transform: none; }
+html.js-motion .xp-card .xp-node { scale: 0; transition: scale 0.55s var(--ease-spring); transition-delay: calc(var(--t0) - 60ms + var(--s, 0) * var(--dt)); }
+html.js-motion .xp-card.in .xp-node { scale: 1; }
+html.js-motion .xp-card .xp-what, html.js-motion .xp-card .xp-row dd, html.js-motion .xp-card h3.is-mid {
+  opacity: 0; transition: opacity 0.6s ease, transform 0.7s var(--ease-out); transition-delay: calc(var(--t0) - 120ms + var(--s, 0) * var(--dt));
+}
+html.js-motion .xp-card .xp-what, html.js-motion .xp-card .xp-row dd { transform: translateX(16px); }
+html.js-motion .xp-card .xp-row dd { transition-delay: calc(var(--t0) - 40ms + var(--s, 0) * var(--dt)); }
+html.js-motion .xp-card.in .xp-what, html.js-motion .xp-card.in .xp-row dd, html.js-motion .xp-card.in h3.is-mid { opacity: 1; transform: none; }
+/* A live pulse on the current job, only while the section is on screen. */
+html.js-motion .xp-sec.is-live .xp-row.is-now .xp-node::after { animation: xp-ping 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) 1.4s infinite; }
+@keyframes xp-ping { 0% { transform: scale(1); opacity: 0.75; } 70%, 100% { transform: scale(3.4); opacity: 0; } }
+
+/* ─── The resume card: a sheet of paper in a teal folder ───────────────────── */
+.resume-wrap { position: relative; display: flex; min-width: 0; }
+.resume-wrap::before { content: ''; position: absolute; inset: 12px 10px 0; border-radius: var(--radius); box-shadow: 0 34px 70px rgba(0, 0, 0, 0.6), 0 0 70px rgba(var(--teal-rgb), 0.22); opacity: 0; transition: opacity 0.45s ease; pointer-events: none; }
+.resume-card {
+  position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; text-decoration: none;
+  border-radius: var(--radius); border: 1px solid rgba(120, 230, 240, 0.22); background: var(--stripes), var(--grad-card);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.resume-desk { position: relative; flex: 1; min-height: 0; display: flex; padding: 20px 20px 0; overflow: hidden; }
+.resume-sheet {
+  position: relative; flex: 1; min-width: 0; aspect-ratio: 550 / 650; overflow: hidden; background: #fff;
+  border-radius: 5px 5px 0 0; box-shadow: 0 0 0 1px rgba(3, 20, 23, 0.2), 0 16px 36px rgba(1, 12, 14, 0.55);
+  transform: translateY(6px) rotate(-1.2deg); transform-origin: 50% 100%;
+}
+.resume-sheet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.resume-cap {
+  position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 14px 14px 18px;
+  background: linear-gradient(180deg, #0a474d, #062a2f); border-top: 1px solid rgba(160, 240, 248, 0.22); box-shadow: 0 -14px 26px rgba(1, 12, 14, 0.4);
+}
+.resume-what { min-width: 0; }
+.resume-cap b { display: block; font-size: 17px; }
+.resume-cap small { display: block; color: rgba(255, 255, 255, 0.78); font-size: 11.5px; }
+.resume-go {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+  color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.28); transition: background-color 0.3s ease, color 0.3s ease;
+}
+.resume-glare {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
+  background:
+    radial-gradient(340px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(560px circle at var(--gx, 50%) var(--gy, 0%), rgba(2, 11, 13, 0) 30%, rgba(2, 11, 13, 0.3) 100%);
+}
+.resume-card:hover .resume-go, .resume-card:focus-visible .resume-go { background: #fff; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .resume-wrap .resume-card[data-tilt] { transition: transform 0.6s var(--ease-out), translate 0.45s var(--ease-out); }
+  html.js-motion .resume-wrap .resume-card[data-tilt].tilting { transition: transform 0.12s linear, translate 0.45s var(--ease-out); }
+  html.js-motion .resume-card:hover { translate: 0 -8px; }
+  html.js-motion .resume-wrap:hover::before { opacity: 1; }
+  html.js-motion .resume-sheet { transition: transform 0.7s var(--ease-out), translate 0.5s var(--ease-out); }
+  html.js-motion .resume-card:hover .resume-sheet { transform: translateY(-2px) rotate(0deg) scale(1.02); }
+  /* The sheet slides a little toward the pointer, so it reads as sitting above the folder. */
+  html.js-motion .resume-card.tilting .resume-sheet { translate: calc((var(--gx, 50%) - 50%) * 0.05) calc((var(--gy, 50%) - 50%) * 0.03); transition: transform 0.7s var(--ease-out), translate 0.15s linear; }
+  html.js-motion .resume-card.tilting .resume-glare { opacity: 1; }
+  html.js-motion .resume-card:hover .resume-go svg { animation: resume-go 0.55s var(--ease-out); }
+}
+@keyframes resume-go { 0% { transform: none; } 45% { transform: translate(26px, -26px); } 46% { transform: translate(-26px, 26px); } 100% { transform: none; } }
+
+/* ─── What I shipped ───────────────────────────────────────────────────────── */
+.shipped-title { margin: clamp(56px, 7vw, 80px) 0 22px; font-size: 26px; font-weight: 600; }
+
+/* Without JavaScript (and until the page is running): every group as a card, like a pinboard. */
+.ship-side, .ship-foot, .ship-ghost, .ship-frame > .spot-glow { display: none; }
+.ship-panels { columns: 3 300px; column-gap: 20px; }
+.ship-panel {
+  break-inside: avoid; margin-bottom: 20px; padding: 22px 22px 14px; border-radius: var(--radius); border: 1px solid var(--line-2);
+  background: var(--stripes), linear-gradient(180deg, #072a2f 0%, #041a1d 55%, #031417 100%);
+}
+.ship-panel header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.ship-num { color: var(--teal); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; }
+.ship-panel h4 { margin: 0; color: var(--teal); font: 600 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
+.ship-points { list-style: none; margin: 0; padding: 0; }
+.ship-points li { position: relative; padding: 0 0 12px 24px; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+.ship-points li::before { content: ''; position: absolute; left: 0; top: calc(0.775em - 4.5px); width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--teal); }
+.ship-points li::after { content: ''; position: absolute; left: 4px; top: calc(0.775em + 8.5px); bottom: calc(8.5px - 0.775em); width: 1px; background: rgba(var(--teal-rgb), 0.3); }
+.ship-points li:last-child::after { content: none; }
+
+/* With JavaScript: the same markup as tabs. Headings down the left, one group at a time on the right. */
+.ship.is-tabs { display: grid; grid-template-columns: minmax(226px, calc((100% - 48px) / 4.65)) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.ship.is-tabs .ship-side { display: block; position: relative; align-self: start; min-width: 0; }
+.ship.is-tabs .ship-side::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: rgba(var(--teal-rgb), 0.3); transform-origin: 50% 0; }
+html.js-motion .ship.is-tabs .ship-side::before { transform: scaleY(0); transition: transform 0.9s var(--ease-out) 0.1s; }
+html.js-motion .ship.is-tabs .ship-side:has(.ship-nav.in)::before { transform: none; }
+.ship-nav { display: flex; flex-direction: column; }
+.ship-ind {
+  position: absolute; left: 0; top: 0; width: 100%; height: 46px; pointer-events: none; translate: 0 calc(var(--active, 0) * 46px);
+  border-left: 2px solid var(--teal); border-radius: 0 12px 12px 0; background: linear-gradient(90deg, rgba(var(--teal-rgb), 0.16), rgba(var(--teal-rgb), 0) 88%);
+  box-shadow: -8px 0 22px -6px rgba(var(--teal-rgb), 0.6); transition: translate 0.5s var(--ease-out);
+}
+.ship-tab {
+  position: relative; display: flex; align-items: center; gap: 14px; height: 46px; min-width: 0; padding: 0 12px 0 20px;
+  background: none; border: 0; border-radius: 0 12px 12px 0; cursor: pointer; text-align: left; color: var(--text-2); font-size: 16px;
+}
+.ship-tab .ship-num { color: var(--text-3); transition: color 0.3s ease; }
+.ship-name { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: color 0.3s ease, transform 0.35s var(--ease-out); }
+.ship-name::first-letter { text-transform: uppercase; }
+.ship-tab:hover .ship-name { color: #fff; }
+.ship-tab.is-active .ship-name { color: #fff; font-weight: 600; }
+.ship-tab.is-active .ship-num { color: var(--teal); }
+@media (hover: hover) and (pointer: fine) { html.js-motion .ship-tab:hover .ship-name { transform: translateX(4px); } }
+
+.ship.is-tabs .ship-frame {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden; padding: 34px 38px 20px; border-radius: var(--radius); border: 1px solid var(--line-2);
+  background: radial-gradient(80% 110% at 0% 0%, rgba(var(--teal-rgb), 0.13), transparent 60%), var(--stripes), linear-gradient(180deg, #072a2f 0%, #041a1d 55%, #031417 100%);
+}
+.ship.is-tabs .ship-frame > .spot-glow { display: block; }
+.ship.is-tabs .ship-panels { position: relative; z-index: 1; flex: 1; columns: auto; }
+.ship.is-tabs .ship-panel { display: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.ship.is-tabs .ship-panel.is-active { display: block; }
+/* Wide screens: every group sits in the same spot (only the chosen one is visible), so the frame is as tall as
+   the longest group and nothing below it moves when you switch. */
+@media (min-width: 900px) {
+  .ship.is-tabs .ship-panels { display: grid; }
+  .ship.is-tabs .ship-panel { display: block; grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.22s ease, visibility 0s linear 0.22s; }
+  .ship.is-tabs .ship-panel.is-active { visibility: visible; opacity: 1; transition: opacity 0s; }
+}
+.ship.is-tabs .ship-panel header { margin-bottom: 26px; gap: 14px; }
+.ship.is-tabs .ship-panel header .ship-num { display: none; }
+.ship.is-tabs .ship-panel h4 { color: #fff; font: 600 clamp(26px, 2.5vw, 34px)/1.15 var(--font-sans); text-transform: none; letter-spacing: -0.01em; }
+.ship.is-tabs .ship-panel h4::first-letter { text-transform: uppercase; }
+.ship.is-tabs .ship-points { max-width: 60ch; }
+.ship.is-tabs .ship-points li { padding: 0 0 18px 30px; color: #dbe8ea; font-size: 17px; }
+.ship.is-tabs .ship-points li:last-child { padding-bottom: 0; }
+.ship.is-tabs .ship-ghost {
+  display: block; position: absolute; right: 26px; bottom: 34px; z-index: 0; pointer-events: none; user-select: none;
+  font: 400 clamp(140px, 14vw, 190px)/0.8 var(--font-script); color: transparent;
+  background: linear-gradient(180deg, rgba(var(--teal-rgb), 0.2), rgba(var(--teal-rgb), 0.02) 85%); -webkit-background-clip: text; background-clip: text;
+}
+.ship.is-tabs .ship-foot { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ship-bar { flex: 1; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+.ship-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--teal-2), var(--teal)); transform-origin: 0 50%; transform: scaleX(calc((var(--active, 0) + 1) / var(--n, 1))); transition: transform 0.6s var(--ease-out); }
+.ship-arrow {
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; cursor: pointer;
+  color: var(--text); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.ship-arrow:hover { background: var(--teal); border-color: var(--teal); color: var(--ink); }
+.ship-arrow svg { transition: transform 0.3s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .ship-arrow:hover svg { transform: translateY(2px); }
+  html.js-motion .ship-arrow:first-of-type:hover svg { transform: translateY(-2px); }
+}
+
+/* Switching tabs: the new group's heading and lines come in from the side you are moving toward. */
+html.js-motion .ship.is-tabs .ship-frame.in .ship-panel.is-active h4 { animation: ship-head 0.6s var(--ease-out) both; }
+html.js-motion .ship.is-tabs .ship-frame.in .ship-panel.is-active li { animation: ship-line 0.6s var(--ease-out) both; animation-delay: calc(90ms + var(--i, 0) * 85ms); }
+html.js-motion .ship.is-tabs .ship-frame.in .ship-ghost { animation: ship-ghost 0.9s var(--ease-out) both; }
+@keyframes ship-head { from { opacity: 0; filter: blur(8px); transform: translateY(calc(var(--dir, 1) * 10px)); } }
+@keyframes ship-line { from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 16px)); } }
+@keyframes ship-ghost { from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 28px)); } }
+
+/* ─── Smaller screens ──────────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .xp { grid-template-columns: 1fr 1fr; }
+  .xp-side, .xp-card, .resume-wrap { grid-column: 1 / -1; }
+  .xp-graph { display: none; }
+  .resume-card { flex-direction: row; }
+  .resume-desk { flex: 0 0 44%; padding: 18px 0 0 18px; }
+  .resume-sheet { aspect-ratio: auto; height: 210px; }
+  .resume-cap { flex: 1; padding: 20px 22px; border-top: 0; border-left: 1px solid rgba(160, 240, 248, 0.22); box-shadow: -14px 0 26px rgba(1, 12, 14, 0.4); }
+}
+
+@media (max-width: 899px) {
+  .ship.is-tabs { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ship.is-tabs .ship-side::before, .ship-ind { display: none; }
+  .ship-nav { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .ship-tab { height: 40px; padding: 0 15px; gap: 8px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 255, 255, 0.03); font-size: 14px; }
+  .ship-tab .ship-num { display: none; }
+  .ship-tab.is-active { background: var(--grad-btn); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px rgba(var(--teal-rgb), 0.22); }
+  .ship-tab.is-active .ship-name, .ship-tab.is-active:hover .ship-name { color: var(--ink); }
+  .ship.is-tabs .ship-frame { padding: 26px 22px 16px; }
+  .ship.is-tabs .ship-panel header { margin-bottom: 20px; }
+  .ship.is-tabs .ship-points li { font-size: 16px; padding-left: 26px; }
+  .ship.is-tabs .ship-ghost { display: none; }
+  .ship-arrow svg { rotate: -90deg; }
+}
+
+@media (max-width: 600px) {
+  .xp { grid-template-columns: 1fr; }
+  .xp-card { padding: 24px 20px; }
+  .xp-row { grid-template-columns: 1fr; gap: 4px; padding-left: 28px; }
+  .xp-row + .xp-row::after { left: 28px; }
+  .xp-time h3 { padding-left: 28px; }
+  .resume-card { flex-direction: column; }
+  .resume-desk { flex: none; padding: 18px 18px 0; }
+  .resume-sheet { height: 240px; }
+  .resume-cap { border-left: 0; border-top: 1px solid rgba(160, 240, 248, 0.22); box-shadow: 0 -14px 26px rgba(1, 12, 14, 0.4); padding: 14px 16px 14px 20px; }
+}
