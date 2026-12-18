@@ -264,11 +264,14 @@ html.js-motion .pill { animation: pill-in 0.9s var(--ease-out) 1.3s both; }
 }
 .card h3 { margin: 0 0 18px; font-size: 22px; font-weight: 600; line-height: 1.2; }
 
-/* The AR logo (hero nav and footer) */
-.monogram {
-  display: inline-block; font: 400 40px/1 var(--font-script);
-  background: linear-gradient(180deg, #b6f6fb, var(--teal) 55%, #0e909b); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 14px rgba(var(--teal-rgb), 0.5));
+/* The "ar_" logo (hero nav and footer). The cursor blinks a few times after the page loads, then stays lit;
+   it blinks again while the logo is hovered. */
+.monogram { display: block; height: 28px; width: auto; overflow: visible; filter: drop-shadow(0 0 12px rgba(var(--teal-rgb), 0.28)); }
+.monogram-cursor { filter: drop-shadow(0 0 3px rgba(var(--teal-rgb), 0.9)); }
+@keyframes mg-blink { 50% { opacity: 0; } }
+html.js-motion .monogram-cursor { animation: mg-blink 1.05s steps(1, end) 1.4s 3; }
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .topnav-logo:hover .monogram-cursor, html.js-motion .footer-logo:hover .monogram-cursor { animation: mg-blink 1.05s steps(1, end) infinite; }
 }
 
 /* Draws an SVG line (pathLength="1") from start to end. Used by the hero monitors and the project pictures. */

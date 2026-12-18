@@ -95,7 +95,7 @@ html.js-motion .topnav-links a::after { transition: transform 0.45s var(--ease-o
 @media (hover: hover) and (pointer: fine) {
   .topnav-links a:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
 }
-.topnav-logo { justify-self: center; text-decoration: none; }
+.topnav-logo { justify-self: center; display: inline-flex; padding: 4px; border-radius: 8px; text-decoration: none; }
 .topnav-end { justify-self: end; display: flex; align-items: center; gap: 10px; }
 .menu-btn { display: none; width: 42px; height: 42px; place-items: center; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(4, 23, 26, 0.7); cursor: pointer; }
 .mobile-menu { display: none; }
