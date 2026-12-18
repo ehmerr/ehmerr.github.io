@@ -1,9 +1,16 @@
+import { useEffect, useState } from 'react';
 import { useGame } from '../game/GameProvider.jsx';
 
 // Sound toggle, accent cycler and ⌘K button for the nav.
 export default function NavTools({ onPalette }) {
   const { soundOn, setSound, accent, cycleAccent, play } = useGame();
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  // The pre-rendered page can't know the visitor's OS, so the first render always says "Ctrl K"
+  // and Macs switch to "⌘K" after mount. Reading navigator during render made the server HTML and
+  // the first client render disagree, and React threw the whole page away to re-render it.
+  const [isMac, setIsMac] = useState(false);
+  useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+  }, []);
   return (
     <>
       <button

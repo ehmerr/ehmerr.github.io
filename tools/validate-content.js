@@ -40,11 +40,8 @@ export function validate(c) {
   ['file', 'preview', 'format', 'updated'].forEach((k) => text(['resume', k]));
   if (get(['resume', 'covers']) != null) textList(['resume', 'covers'], { min: 0 });
 
-  // section headings
-  for (const s of ['experience', 'pipeline', 'cluster', 'stack', 'contact', 'education', 'resume']) {
-    text(['sections', s, 'kicker']);
-    text(['sections', s, 'title']);
-  }
+  // section headings (the sections the page shows; others may stay in the file unused)
+  for (const s of ['about', 'services', 'work', 'experience', 'contact']) text(['sections', s, 'title']);
 
   // experience
   list(['experience']).forEach((job, i) => {
@@ -65,9 +62,21 @@ export function validate(c) {
   // education
   list(['education'], { min: 0 }).forEach((e, i) => ['title', 'place'].forEach((k) => text(['education', i, k])));
 
+  // about › stack, services, projects
+  list(['about', 'stack']).forEach((s, i) => text(['about', 'stack', i, 'name']));
+  list(['services']).forEach((s, i) => ['title', 'value', 'label', 'text'].forEach((k) => text(['services', i, k])));
+  list(['projects']).forEach((pr, i) => {
+    ['title', 'category', 'tagline'].forEach((k) => text(['projects', i, k]));
+    textList(['projects', i, 'points']);
+    if (pr?.stack != null) textList(['projects', i, 'stack'], { min: 0 });
+  });
+
+  // Everything below is used only by the previous design (terminal, periodic table, achievements, bots).
+  // It's optional now: checked only if it's still in the file.
+
   // skills
   const symbols = new Set();
-  list(['skills']).forEach((g, i) => {
+  if (c.skills != null) list(['skills'], { min: 0 }).forEach((g, i) => {
     const p = ['skills', i];
     text([...p, 'group']);
     if (!/^#[0-9a-f]{6}$/i.test(String(g?.color ?? ''))) bad([...p, 'color'], "should be a colour like '#5CC8FF' (with the quotes)");
@@ -82,28 +91,32 @@ export function validate(c) {
   });
 
   // compounds
-  list(['compounds', 'pairs'], { min: 0 }).forEach((pr, i) => {
-    const p = ['compounds', 'pairs', i];
-    ['a', 'b', 'name', 'says'].forEach((k) => text([...p, k]));
-    ['a', 'b'].forEach((k) => {
-      const v = String(pr?.[k] ?? '');
-      if (v && !symbols.has(v)) bad([...p, k], `"${v}" isn't a symbol in skills`);
+  if (c.compounds != null) {
+    list(['compounds', 'pairs'], { min: 0 }).forEach((pr, i) => {
+      const p = ['compounds', 'pairs', i];
+      ['a', 'b', 'name', 'says'].forEach((k) => text([...p, k]));
+      ['a', 'b'].forEach((k) => {
+        const v = String(pr?.[k] ?? '');
+        if (v && !symbols.has(v)) bad([...p, k], `"${v}" isn't a symbol in skills`);
+      });
     });
-  });
-  textList(['compounds', 'failed']);
-  text(['compounds', 'self']);
+    textList(['compounds', 'failed']);
+    text(['compounds', 'self']);
+  }
 
   // achievements
-  const ach = list(['achievements']);
-  const seen = new Set();
-  ach.forEach((a, i) => {
-    ['id', 'name', 'hint'].forEach((k) => text(['achievements', i, k]));
-    const id = String(a?.id ?? '');
-    if (id && !ACHIEVEMENT_IDS.includes(id)) bad(['achievements', i, 'id'], `"${id}" isn't an id the site knows; keep the original ids`);
-    seen.add(id);
-  });
-  const missing = ACHIEVEMENT_IDS.filter((id) => !seen.has(id));
-  if (missing.length) bad(['achievements'], `is missing id${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`);
+  if (c.achievements != null) {
+    const ach = list(['achievements']);
+    const seen = new Set();
+    ach.forEach((a, i) => {
+      ['id', 'name', 'hint'].forEach((k) => text(['achievements', i, k]));
+      const id = String(a?.id ?? '');
+      if (id && !ACHIEVEMENT_IDS.includes(id)) bad(['achievements', i, 'id'], `"${id}" isn't an id the site knows; keep the original ids`);
+      seen.add(id);
+    });
+    const missing = ACHIEVEMENT_IDS.filter((id) => !seen.has(id));
+    if (missing.length) bad(['achievements'], `is missing id${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}`);
+  }
 
   // seo + analytics (all optional)
   ['title', 'description', 'shareText'].forEach((k) => { if (get(['seo', k]) != null) text(['seo', k]); });
@@ -113,15 +126,17 @@ export function validate(c) {
   if (gc != null && gc !== '' && !/^[a-z0-9-]{2,50}$/.test(String(gc))) bad(['analytics', 'goatcounter'], 'should be just your GoatCounter code, like ehmerr (lowercase letters, numbers, dashes)');
 
   // personality
-  ['late', 'morning', 'afternoon', 'evening', 'night'].forEach((k) => text(['personality', 'greetings', k]));
-  textList(['personality', 'fortunes']);
-  text(['personality', 'monitoring']);
-  const mq = get(['personality', 'marquee']);
-  if (Array.isArray(mq)) textList(['personality', 'marquee'], { min: 0 }); // older form: just the status words
-  else if (mq != null) ['tools', 'status'].forEach((k) => { if (get(['personality', 'marquee', k]) != null) textList(['personality', 'marquee', k], { min: 0 }); });
-  ['chaos', 'healOff', 'healOn', 'quota', 'oncallStart', 'flawless', 'okay'].forEach((k) => text(['personality', 'cluster', k]));
-  ['names', 'jobs', 'poke', 'thrown', 'landed', 'strike', 'hire', 'coffee', 'gravity', 'panic', 'night']
-    .forEach((k) => textList(['personality', 'bots', k]));
+  if (c.personality != null) {
+    ['late', 'morning', 'afternoon', 'evening', 'night'].forEach((k) => text(['personality', 'greetings', k]));
+    textList(['personality', 'fortunes']);
+    text(['personality', 'monitoring']);
+    const mq = get(['personality', 'marquee']);
+    if (Array.isArray(mq)) textList(['personality', 'marquee'], { min: 0 }); // older form: just the status words
+    else if (mq != null) ['tools', 'status'].forEach((k) => { if (get(['personality', 'marquee', k]) != null) textList(['personality', 'marquee', k], { min: 0 }); });
+    ['chaos', 'healOff', 'healOn', 'quota', 'oncallStart', 'flawless', 'okay'].forEach((k) => text(['personality', 'cluster', k]));
+    ['names', 'jobs', 'poke', 'thrown', 'landed', 'strike', 'hire', 'coffee', 'gravity', 'panic', 'night']
+      .forEach((k) => textList(['personality', 'bots', k]));
+  }
 
   return out;
 }

@@ -1,5 +1,5 @@
 // npm run shots: builds the site, serves the build, and saves screenshots to shots/ (gitignored):
-//   desktop + phone: first visit (boot screen, hero), every section, and the whole page
+//   desktop + laptop + phone: every section and the whole page; desktop: a project pop-up
 //   no-js (desktop + phone), reduced motion (phone), slow-js (what shows before the app starts), 404
 // Also prints any browser console errors. Needs Playwright's Chromium: `npx playwright install chromium`
 // plus its system libraries (`sudo env "PATH=$PATH" npx playwright install-deps chromium`).
@@ -11,9 +11,10 @@ import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'shots');
-const SECTIONS = ['top', 'experience', 'pipeline', 'cluster', 'stack', 'education', 'contact'];
+const SECTIONS = ['top', 'about', 'services', 'work', 'experience', 'contact'];
 const VIEWS = {
   desktop: { viewport: { width: 1440, height: 900 } },
+  laptop: { viewport: { width: 1280, height: 720 } },
   phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
 const only = process.argv.slice(2); // e.g. `npm run shots -- phone` to limit passes by name
@@ -28,9 +29,8 @@ const server = await preview({ root, logLevel: 'error', preview: { port: 4179 } 
 const base = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
 
-async function page(view, opts = {}, { returning = true } = {}) {
+async function page(view, opts = {}) {
   const ctx = await browser.newContext({ ...VIEWS[view], ...opts });
-  if (returning) await ctx.addInitScript(() => { try { sessionStorage.setItem('ahmar.booted', '1'); } catch {} });
   const p = await ctx.newPage();
   p.on('console', (m) => { if (m.type() === 'error') problems.push(`[${view}] console: ${m.text()}`); });
   p.on('pageerror', (e) => problems.push(`[${view}] page error: ${e.message}`));
@@ -44,16 +44,6 @@ async function shot(p, name, full = false) {
 
 try {
   for (const view of Object.keys(VIEWS)) {
-    if (want(`${view}-first`)) {
-      const p = await page(view, {}, { returning: false });
-      await p.goto(base);
-      await wait(700);
-      await shot(p, `${view}-first-1-boot`);
-      await p.keyboard.press('x');
-      await wait(2600);
-      await shot(p, `${view}-first-2-hero`);
-      await p.context().close();
-    }
     if (want(`${view}-sections`) || want(`${view}-full`)) {
       const p = await page(view);
       await p.goto(base);
@@ -70,7 +60,17 @@ try {
       if (want(`${view}-full`)) await shot(p, `${view}-full`, true);
       await p.context().close();
     }
-    if (want(`${view}-nojs`)) {
+    if (view !== 'laptop' && want(`${view}-modal`)) {
+      const p = await page(view);
+      await p.goto(base);
+      await p.evaluate(() => document.getElementById('work')?.scrollIntoView({ block: 'start' }));
+      await wait(1200);
+      await p.locator('.tile').first().click();
+      await wait(900);
+      await shot(p, `${view}-modal`);
+      await p.context().close();
+    }
+    if (view !== 'laptop' && want(`${view}-nojs`)) {
       const p = await page(view, { javaScriptEnabled: false });
       await p.goto(base);
       await wait(500);
@@ -87,7 +87,7 @@ try {
   }
   if (want('slow-js')) {
     // What a visitor on a slow connection sees before the app's JavaScript arrives.
-    const p = await page('phone', {}, { returning: false });
+    const p = await page('phone');
     await p.route(/\/assets\/.*\.js$/, async (r) => { await wait(3000); await r.continue(); });
     await p.goto(base, { waitUntil: 'commit' });
     await wait(900);

@@ -1,0 +1,145 @@
+/* ─── What I do ────────────────────────────────────────────────────────────── */
+/* .svc-wrap holds the connector (an SVG measured by Services.jsx) under the list of cards. */
+.svc-wrap { position: relative; }
+.services { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+.service { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; }
+.svc-slot { position: relative; isolation: isolate; grid-row: 1; }
+.service.left .svc-slot { grid-column: 2 / 4; width: 60%; }
+.service.right .svc-slot { grid-column: 4 / 6; width: 60%; justify-self: end; }
+.service-card {
+  position: relative; z-index: 1; min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  padding: 20px 22px; border-radius: 18px; background: var(--grad-card);
+  border: 1px solid rgba(120, 230, 240, 0.2); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: translate 0.45s var(--ease-out);
+}
+/* A teal rim and halo for hover; only its opacity changes. */
+.service-card::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
+  box-shadow: 0 0 0 1px rgba(var(--teal-rgb), 0.45), 0 22px 60px -22px rgba(var(--teal-rgb), 0.55);
+}
+.service-text { position: relative; grid-row: 1; margin: 0; padding: 0 20px 8px 0; color: #dce9eb; font-size: 16px; max-width: 280px; }
+.service.left .service-text { grid-column: 1; }
+.service.right .service-text { grid-column: 3; padding-left: 20px; }
+.service.right { margin-top: -110px; }
+.service-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.service-num { font-size: 15px; font-weight: 600; }
+.service-top h3 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.25; text-align: right; }
+.service-stat { position: relative; z-index: 1; margin: 0; display: flex; align-items: flex-end; gap: 12px; }
+.service-stat b { font-size: clamp(38px, 3.8vw, 50px); font-weight: 600; line-height: 0.95; letter-spacing: -0.02em; }
+.service-stat > span { font-size: 13px; line-height: 1.3; color: rgba(255, 255, 255, 0.82); max-width: 130px; }
+
+/* ─── Ghost numeral: big, faint, behind the card's top corner, drifting with data-parallax ─── */
+.svc-ghost {
+  position: absolute; z-index: -1; top: -0.56em; pointer-events: none; user-select: none;
+  font: 800 150px/1 var(--font-sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 1px rgba(var(--teal-rgb), 0.26);
+  background: linear-gradient(180deg, rgba(var(--teal-rgb), 0.1), transparent 55%); -webkit-background-clip: text; background-clip: text;
+}
+.service.left .svc-ghost { left: 0.02em; }
+.service.right .svc-ghost { right: 0.04em; }
+
+/* ─── Connector: a dotted track, then a teal line that draws itself with the scroll ─── */
+.svc-line { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.svc-line path { fill: none; stroke-linecap: round; }
+.svc-line-track { stroke: rgba(var(--teal-rgb), 0.16); stroke-width: 1; stroke-dasharray: 1 7; }
+.svc-line-glow { stroke: rgba(var(--teal-rgb), 0.16); stroke-width: 7; }
+.svc-line-draw { stroke: var(--teal); stroke-width: 1.5; }
+/* --p comes from data-scroll-progress; --p0 and --pspan from Services.jsx. --d: how much of the line is drawn (0 → 1). */
+html.js-motion .svc-wrap { --d: clamp(0, (var(--p, 0) - var(--p0, 0.2)) / var(--pspan, 0.6), 1); }
+html.js-motion .svc-line-glow, html.js-motion .svc-line-draw { stroke-dasharray: 1 1.1; stroke-dashoffset: calc((1 - var(--d)) * 1.05); }
+
+/* A node where the line meets each card; it lights as the line reaches it (--at: its place along the line). */
+.svc-node {
+  position: absolute; z-index: 2; width: 12px; height: 12px; border-radius: 50%; opacity: 0;
+  background: var(--bg); box-shadow: inset 0 0 0 1.5px rgba(var(--teal-rgb), 0.55);
+}
+.is-ready .svc-node { opacity: 1; } /* measured while invisible, shown once the line exists */
+.service.left .svc-node { left: calc(100% - 6px); top: calc(50% - 6px); }
+.service.right .svc-node { left: -6px; top: calc(50% - 6px); }
+.svc-node-lit {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, #effeff 0 22%, var(--teal) 60%);
+  box-shadow: 0 0 0 4px rgba(var(--teal-rgb), 0.14), 0 0 18px 3px rgba(var(--teal-rgb), 0.6);
+}
+html.js-motion .svc-node { --lit: clamp(0, (var(--d) - var(--at)) * 25 + 1, 1); }
+html.js-motion .svc-node-lit { opacity: var(--lit); scale: calc(0.35 + 0.65 * var(--lit)); transition: opacity 0.45s ease, scale 0.7s var(--ease-spring); }
+
+/* ─── Glare: a soft highlight that follows the pointer while the card tilts ─── */
+.svc-glare {
+  position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
+  background:
+    radial-gradient(170px 130px at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.16), transparent 70%),
+    linear-gradient(115deg, transparent calc(var(--gx, 50%) - 32%), rgba(255, 255, 255, 0.06) var(--gx, 50%), transparent calc(var(--gx, 50%) + 32%));
+}
+
+/* ─── Line picture per card ─── */
+.svc-icon {
+  position: absolute; z-index: 0; right: 20px; top: 50%; width: 74px; height: 74px; margin-top: -45px;
+  overflow: visible; pointer-events: none; color: #fff; opacity: 0.34; transition: opacity 0.5s ease, color 0.5s ease;
+}
+.svc-icon path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.svc-icon .soft { opacity: 0.55; }
+.svc-ic-packet { fill: var(--teal); opacity: 0; }
+.svc-ic-beat { fill: var(--teal); }
+.svc-ic-trace { stroke: #effeff !important; stroke-width: 1.8 !important; opacity: 0; stroke-dasharray: 0.16 0.84; stroke-dashoffset: 1; }
+.svc-ic-spin { transform-box: view-box; transform-origin: 32px 32px; transition: transform 1.4s var(--ease-spring); }
+.svc-ic-bar, .svc-ic-beat { transform-box: fill-box; transform-origin: 50% 100%; }
+.svc-ic-beat { transform-origin: 50% 50%; }
+
+/* ─── Motion (only with JavaScript and without reduced motion) ─── */
+/* Cards come in from their own side; the description follows a beat later. */
+html.js-motion .service[data-reveal] { opacity: 1; transform: none; --from: -56px; }
+html.js-motion .service.right[data-reveal] { --from: 56px; }
+html.js-motion .service[data-reveal] .svc-slot { opacity: 0; transform: translateX(var(--from)); transition: opacity 0.8s ease, transform 1.05s var(--ease-out); }
+html.js-motion .service[data-reveal] .service-text {
+  opacity: 0; transform: translateX(calc(var(--from) * 0.45));
+  transition: opacity 0.8s ease 0.24s, transform 1s var(--ease-out) 0.24s;
+}
+html.js-motion .service[data-reveal] .svc-ghost { opacity: 0; transition: opacity 1.4s ease 0.35s; }
+html.js-motion .service[data-reveal].in .svc-slot,
+html.js-motion .service[data-reveal].in .service-text { opacity: 1; transform: none; }
+html.js-motion .service[data-reveal].in .svc-ghost { opacity: 1; }
+
+/* The picture draws itself once the card has arrived. */
+html.js-motion .svc-icon .d { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; transition: stroke-dashoffset 1.5s var(--ease-out) calc(0.5s + var(--j, 0) * 0.12s); }
+html.js-motion .service.in .svc-icon .d { stroke-dashoffset: 0; }
+
+/* Tilt (from data-tilt) plus a small lift; both transition on their own property. */
+html.js-motion .service-card[data-tilt] { transition: transform 0.6s var(--ease-out), translate 0.45s var(--ease-out); }
+html.js-motion .service-card[data-tilt].tilting { transition: transform 0.12s linear, translate 0.45s var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .service-card:hover { translate: 0 -6px; }
+  .service-card:hover::after { opacity: 1; }
+  .service-card.tilting .svc-glare { opacity: 1; }
+  .service-card:hover .svc-icon { opacity: 0.62; color: #e9fdff; }
+  /* Each picture comes alive a little: the wheel turns one spoke, a packet runs the pipeline,
+     a trace runs along the pulse, the bars dip in turn. */
+  html.js-motion .service-card:hover .svc-ic-spin { transform: rotate(51.43deg); }
+  html.js-motion .service-card:hover .svc-ic-packet { animation: svc-packet 1.8s var(--ease-out) 0.2s infinite; }
+  html.js-motion .service-card:hover .svc-ic-trace { opacity: 1; animation: svc-trace 1.7s linear infinite; }
+  html.js-motion .service-card:hover .svc-ic-beat { animation: svc-beat 1.7s ease-in-out infinite; }
+  html.js-motion .service-card:hover .svc-ic-bar { animation: svc-dip 0.9s var(--ease-out) calc(var(--j, 0) * 90ms) both; }
+}
+@keyframes svc-packet {
+  0% { transform: translateX(0); opacity: 0; }
+  12%, 82% { opacity: 1; }
+  100% { transform: translateX(42px); opacity: 0; }
+}
+@keyframes svc-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes svc-beat { 0%, 60%, 100% { transform: scale(1); } 70% { transform: scale(1.7); } }
+@keyframes svc-dip { 45% { transform: scaleY(0.78); } 100% { transform: none; } }
+
+/* ─── Smaller screens: cards stack, the line runs straight down their left edge ─── */
+@media (max-width: 899px) {
+  .svc-wrap { padding-left: 26px; }
+  .service, .service.right { grid-template-columns: 1fr; margin-top: 0; gap: 14px; }
+  .service .svc-slot, .service.left .svc-slot, .service.right .svc-slot { grid-column: 1; width: 100%; max-width: 460px; justify-self: start; }
+  .service-card { min-height: 200px; }
+  .service .service-text, .service.left .service-text, .service.right .service-text { grid-column: 1; grid-row: 2; padding: 0; max-width: 460px; }
+  .service.left .svc-node, .service.right .svc-node { left: -25px; top: 23px; }
+  .svc-ghost { display: none; } /* stacked, it would sit behind the previous description */
+  .svc-icon { width: 60px; height: 60px; margin-top: -40px; right: 18px; }
+  html.js-motion .service[data-reveal] { --from: -24px; }
+  html.js-motion .service.right[data-reveal] { --from: 24px; }
+}

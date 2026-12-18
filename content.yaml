@@ -18,12 +18,12 @@ site:
   first: Ahmar
   handle: ahmar             # the big outlined word in the footer
   host: ahmar.sh            # the fake hostname used by the terminal
-  role: DevOps Intern
+  role: Software Engineer I (DevOps)
   company: BytePe
   track: DevOps & SRE
   location: New Delhi, India
   tagline: I build cloud infrastructure, automate deployments, and keep production running.
-  summary: DevOps Engineer at BytePe, a fintech startup, working on production infrastructure on Google Cloud Platform. Experienced with GKE, Kubernetes, Helm, Terraform and GitLab CI/CD, with hands-on experience in infrastructure automation, production deployments, observability and cloud cost optimisation.
+  summary: Software Engineer I (DevOps) at BytePe, a fintech startup, where I was promoted from DevOps intern. I run production infrastructure on Google Cloud with GKE, Helm, Terraform and GitLab CI/CD, and work on observability, incident response and cloud cost optimisation.
   city: New Delhi
   timeZone: Asia/Kolkata    # used for the live clock in the hero
   openTo:
@@ -48,23 +48,23 @@ resume:
   file: Ahmar-Rahmani-Resume.pdf       # the PDF inside the public/ folder
   preview: resume-preview.webp         # image of page 1, inside public/
   format: PDF, 1 page
-  updated: November 2026
+  updated: December 2026
   covers:
-    - DevOps Intern · BytePe
+    - Software Engineer I · BytePe
     - VMs → GKE
     - GitLab CI/CD
     - Prometheus · Grafana · OpenTelemetry
-    - Terraform
-    - logging side project
+    - OTA server · BigQuery pipeline
+    - 79% less CPU on dev & staging
     - skills & education
 
 # How the site appears in Google and in link previews (LinkedIn, WhatsApp, Slack…).
 # All optional: leave a line out and it's built from `site` above.
 seo:
   url: https://ehmerr.github.io/
-  title: Ahmar Rahmani · DevOps Engineer
-  description: Ahmar Rahmani, DevOps Intern at BytePe. Moved a 10-service production backend from VMs to GKE, built CI/CD for dev, staging and production, and replaced Datadog with Prometheus, Grafana and OpenTelemetry.
-  shareText: DevOps Intern at BytePe. GCP, Kubernetes, Terraform, CI/CD and observability.
+  title: Ahmar Rahmani · Software Engineer (DevOps)
+  description: Ahmar Rahmani, Software Engineer I (DevOps) at BytePe. Moved a 10-service production backend from VMs to GKE, built CI/CD for every environment, replaced Datadog with Prometheus, Grafana and OpenTelemetry, and cut dev and staging CPU requests by 79%.
+  shareText: Software Engineer I (DevOps) at BytePe. GCP, Kubernetes, Terraform, CI/CD and observability.
 
 # Visitor stats with GoatCounter (free, no cookies). Put your GoatCounter site code here,
 # e.g. `goatcounter: ehmerr` for ehmerr.goatcounter.com. Leave it empty to turn stats off.
@@ -75,11 +75,24 @@ analytics:
 # Headings and intro lines for each section of the page.
 # {count}, {groups}, {openTo}, {openWhere} and {city} are filled in automatically.
 sections:
+  about:
+    nav: about
+    title: About Me
+    stackTitle: Skills & Tech Stack
+  services:
+    nav: what I do
+    title: What I Do
+  work:
+    nav: work
+    title: Featured Work
+    intro: Things I built at BytePe. Click one to see what's inside.
+    all: All
   experience:
     nav: experience
     kicker: EXPERIENCE
-    title: git log --career
-    intro: Where I have worked and what I shipped. Click a commit to see the diff.
+    title: Experience & Education
+    intro: Where I work, what I shipped, and where I studied.
+    shipped: What I shipped
   pipeline:
     nav: pipeline
     kicker: PIPELINE
@@ -110,32 +123,35 @@ sections:
   footer:
     line: built with Vite, shipped by GitHub Actions, watched by nobody at 3am
 
-# Your jobs, newest first. Each one appears as a commit in the git log.
-#   groups → each heading becomes an "@@ heading @@" line, each point a "+ line".
-#   stats  → optional big numbers shown above the diff.
-#   hash / ref → optional; made up automatically if you leave them out.
+# Your jobs, newest first. Each one is a row in the Experience card.
+#   role / company → the two columns of that row; note → a small line under it
+#   groups → "What I shipped": each heading is a card, each point a line in it
+#   stats  → the first job's stats are the big numbers in About Me
 experience:
-  - title: DevOps Intern @ BytePe
+  - title: Software Engineer I (DevOps) @ BytePe
+    role: Software Engineer I (DevOps)
+    company: BytePe
+    note: Promoted from DevOps Intern
     when: Jun 2026 – present
     place: Noida
-    summary: Fintech startup ·  Building and maintaining production cloud infrastructure, Kubernetes deployments, CI/CD pipelines, and observability on Google Cloud.
+    summary: Fintech startup · Promoted from DevOps Intern. Building and running production cloud infrastructure, Kubernetes deployments, CI/CD pipelines and observability on Google Cloud.
     ref: HEAD → main
     stats:
       - value: '10'
         label: production services moved from VMs to Kubernetes
-      - value: '~54%'
-        label: reduction in production infrastructure costs
-      - value: '11'
+      - value: '79%'
+        label: less CPU requested on our dev & staging cluster
+      - value: '13'
         label: monitoring dashboards
       - value: 50+
         label: alerts that help developers identify issues
-    tags: [Google Cloud, Kubernetes (GKE), Helm, Terraform, GitLab CI/CD, Docker, Prometheus, Grafana, OpenTelemetry, Bash, k6]
+    tags: [Google Cloud, Kubernetes (GKE), Helm, Terraform, GitLab CI/CD, Docker, Prometheus, Grafana, OpenTelemetry, Cloud Armor, BigQuery, Dataform, Bash, k6]
     groups:
       - heading: VMs → Kubernetes
         points:
-          - Moved our 10-service production backend from VMs to GKE Autopilot with the DevOps lead.
-          - Moved the routing engine (OSRM) to GKE in production, and the search engine (Typesense).
-          - Containerised a document-parsing service to run on GKE.
+          - Moved our 10-service production backend from VMs to GKE Autopilot.
+          - Moved the routing engine (OSRM), the search engine (Typesense) and Metabase to GKE in production, then removed the old VMs, load balancers and API Gateway with Terraform.
+          - Deployed a document-parsing service to staging and production with Firestore, Workload Identity and IAP.
       - heading: CI/CD
         points:
           - Built GitLab CI/CD pipelines that deploy our backend and frontend services to dev, staging and production with Helm.
@@ -143,45 +159,135 @@ experience:
       - heading: monitoring
         points:
           - Replaced Datadog with Prometheus, Grafana and OpenTelemetry, which I set up myself across all three environments.
-          - Built 11 dashboards and 50+ alerts, plus tracing (with sensitive data hidden) and real-user monitoring.
+          - Built 13 dashboards and 50+ alerts, plus tracing with sensitive data hidden.
+          - Added real-user monitoring of Core Web Vitals that names the image or script behind a slow page.
           - "Redesigned our Slack alerts so developers can fix things without DevOps: a readable error, the likely cause, and a link to the logs."
+      - heading: incidents
+        points:
+          - Traced production autoscaling incidents to Meta's crawlers flooding our uncached homepage (about 6,700 requests a minute), using load-balancer logs.
+          - Retuned autoscaling targets, replica limits and health checks, and drafted Cloud Armor rate limits for the crawlers.
+      - heading: OTA updates
+        points:
+          - Built a self-hosted over-the-air update server for our React Native app, isolated from the main app on the production cluster.
+          - Updates download from Cloudflare R2 through short-lived signed links, the dashboard sits behind IAP, and a database restore drill passed.
+      - heading: data
+        points:
+          - Built a product-analytics pipeline that reads CleverTap events in BigQuery and models them with Dataform into journey and attribution tables.
+          - Redacted personal data and capped query costs, so a full production run reads only about 3 GiB.
       - heading: infra as code
         points:
-          - "Managed our Google Cloud infrastructure with Terraform across all three environments: gateway, WAF, identity, IAM and VPN access to databases."
+          - "Managed our Google Cloud infrastructure with Terraform across all three environments: gateway, WAF, CDN, IAP, identity, IAM and VPN access to databases."
       - heading: cost & scaling
         points:
-          - Cut non-production compute hours by about 64% by scaling to zero outside working hours.
-          - Optimized application workloads, reducing CPU utilization per pod upto 50%.
+          - Cut CPU requested on our shared dev & staging cluster by 79% (49 → 10 vCPU) by rightsizing every service from measured usage.
+          - Moved almost 90% of what's left to Spot Pods, with admission policies, quotas and scale-to-zero outside working hours.
+          - Halved the CPU each production frontend pod requests.
           - Tuned autoscaling, health checks and disruption budgets, and load-tested the platform and WAF rules with k6.
       - heading: AI
         points:
           - Self-hosted NVIDIA Nemotron on vLLM on a GPU node that shuts down outside working hours.
           - Built a RAG proof of concept (pgvector, hybrid search) behind an internal chat app.
 
-  - title: Centralized Container Logging Stack
-    when: Sep 2026
-    place: side project
-    summary: Every container's logs, searchable in one place
-    ref: "branch: side-project"
-    tags: [Docker Compose, Grafana, Loki, Grafana Alloy, LogQL]
-    groups:
-      - points:
-          - Built a self-hosted log stack (Grafana, Loki, Grafana Alloy) with Docker Compose. Logs and dashboards survive restarts and rebuilds.
-          - Set up Alloy to find every running container and label its logs, so all of them can be searched in one place with LogQL.
+# Tech logos in the About section. icon = a name from src/site/icons.js (leave it out to show initials).
+about:
+  stack:
+    - name: Google Cloud
+      icon: googlecloud
+    - name: Kubernetes
+      icon: kubernetes
+    - name: Terraform
+      icon: terraform
+    - name: Helm
+      icon: helm
+    - name: Prometheus
+      icon: prometheus
+    - name: Grafana
+      icon: grafana
+    - name: OpenTelemetry
+      icon: opentelemetry
+    - name: GitLab CI/CD
+      icon: gitlab
+    - name: Docker
+      icon: docker
+    - name: BigQuery
+      icon: bigquery
 
-  - title: "init: B.Tech CSE (Data Science)"
-    when: Nov 2022 – Jun 2026
-    place: ITS Engineering College
-    summary: Where it started
-    ref: "tag: v0.1"
-    tags: [Computer Science, Data Science]
-    groups:
-      - points:
-          - B.Tech in Computer Science and Engineering (Data Science).
-          - Graduated with a CGPA of 7.98.
-    link:
-      href: '#education'
-      label: see education
+# The numbered cards in "What I Do". value + label is the big number at the bottom of each card.
+services:
+  - title: Kubernetes & GKE
+    value: '10'
+    label: services moved to GKE
+    text: Moving production from VMs to GKE Autopilot, then retiring what's left behind with Terraform.
+  - title: CI/CD Pipelines
+    value: '3'
+    label: environments, one Helm chart
+    text: GitLab pipelines that run migrations first, ship immutable tags and roll back on their own.
+  - title: Observability
+    value: '13'
+    label: Grafana dashboards
+    text: Prometheus, Grafana and OpenTelemetry, with alerts developers can act on without me.
+  - title: Cost Optimisation
+    value: '79%'
+    label: less CPU requested
+    text: Rightsizing from measured usage, Spot Pods, quotas and scale-to-zero outside working hours.
+
+# Featured Work. category builds the filter list; art picks the picture (ota, metrics, vitals, data,
+# cost, ai, logs); each point is one line in the pop-up.
+projects:
+  - title: OTA Update Server
+    category: Platform
+    art: ota
+    tagline: Self-hosted over-the-air updates for our React Native app.
+    stack: [GKE, Cloud SQL, Cloudflare R2, IAP, Terraform]
+    points:
+      - Isolated from the main app on the production cluster, with its own database, gateway, WAF policy and namespace.
+      - Phones download updates from Cloudflare R2 through 15-minute signed links.
+      - The dashboard sits behind IAP, images are pinned by digest, and a database restore drill passed.
+  - title: Observability Stack
+    category: Observability
+    art: metrics
+    tagline: Datadog out. Prometheus, Grafana and OpenTelemetry in.
+    stack: [Prometheus, Grafana, OpenTelemetry, Alertmanager, Grafana Alloy]
+    points:
+      - Runs in dev, staging and production, with 13 dashboards and 50+ alerts.
+      - Traces are tail-sampled, and personal data is stripped before they're stored.
+      - Slack alerts say what broke and the likely cause, and link straight to the logs.
+  - title: Real-User Monitoring
+    category: Observability
+    art: vitals
+    tagline: Core Web Vitals from real visitors, and why a page was slow.
+    stack: [Grafana Faro, Grafana Alloy, Next.js, Grafana]
+    points:
+      - Collects Core Web Vitals from the live site, grouped by page type and browser.
+      - Names the image behind a slow page load and the script behind a slow tap.
+      - Tracks service-worker errors, with query strings stripped for privacy.
+  - title: Product Analytics Pipeline
+    category: Data
+    art: data
+    tagline: CleverTap events turned into journeys and attribution in BigQuery.
+    stack: [BigQuery, Dataform, Cloud Storage, Terraform, Metabase]
+    points:
+      - BigQuery reads the export files in place, so there's no copy to keep in sync.
+      - Dataform builds incremental tables for visitors, visits, touchpoints and payments.
+      - Personal data is redacted and every query is capped. A full run reads about 3 GiB.
+  - title: Cost Guardrails
+    category: Platform
+    art: cost
+    tagline: 79% less CPU requested on our shared dev and staging cluster.
+    stack: [GKE Autopilot, Spot Pods, ValidatingAdmissionPolicy, ResourceQuota]
+    points:
+      - Rightsized every service from measured usage, from 49 vCPU down to 10.
+      - Moved almost 90% of what's left to Spot Pods, keeping stateful services on regular capacity.
+      - Admission policies and quotas start in warn mode, so nothing breaks while teams adjust.
+  - title: Nemo, a Private LLM
+    category: AI
+    art: ai
+    tagline: NVIDIA Nemotron on our own GPU, answering from our own docs.
+    stack: [vLLM, GKE GPU, pgvector, Open WebUI]
+    points:
+      - Runs on a Spot GPU node that sleeps by default and wakes when someone needs it.
+      - Searches about 150 internal docs with hybrid vector and keyword search.
+      - Every answer links back to the doc it came from.
 
 education:
   - title: B.Tech, Computer Science and Engineering (Data Science)
@@ -275,7 +381,7 @@ skills:
         grep: Prometheus
       - symbol: Gf
         name: Grafana
-        use: Our 11 dashboards, in one place.
+        use: Our 13 dashboards, in one place.
         grep: Grafana
       - symbol: Ot
         name: OpenTelemetry
@@ -305,11 +411,19 @@ skills:
         use: Cloud SQL for our apps.
       - symbol: Mg
         name: MongoDB
-        use: One of the databases I've worked with.   # TODO: check, say where you used it
+        use: Runs on GKE in dev and staging. I set up VPN access to it.
       - symbol: Pv
         name: pgvector
         use: The search index behind the RAG proof of concept.
         grep: pgvector
+      - symbol: Bq
+        name: BigQuery
+        use: Where our product analytics live, read straight from the export files.
+        grep: BigQuery
+      - symbol: Df
+        name: Dataform
+        use: Turns raw CleverTap events into journey and attribution tables.
+        grep: Dataform
 
   - group: Code & AI
     color: '#6EF0B4'
@@ -407,6 +521,10 @@ compounds:
       b: Gk
       name: Scale-to-Zero GPU
       says: The GPU sleeps until someone asks a question.
+    - a: Df
+      b: Bq
+      name: Incremental Marts
+      says: Only the newest events get reprocessed. The bill stays flat.
     - a: Pg
       b: Pv
       name: Vector Store

@@ -20,36 +20,35 @@ const font = (pkg, file) => `data:font/woff2;base64,${readFileSync(resolve(root,
 function card() {
   const s = c.site;
   const url = new URL(c.seo?.url || 'https://ehmerr.github.io/').host;
-  const tools = (c.personality?.marquee?.tools || []).slice(0, 6); // one row
+  const tools = (c.about?.stack || []).map((t) => t.name).slice(0, 6); // one row
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face { font-family: SG; font-weight: 300 700; src: url(${font('@fontsource-variable/space-grotesk', 'space-grotesk-latin-wght-normal.woff2')}) format('woff2'); }
+@font-face { font-family: LB; font-weight: 400; src: url(${font('@fontsource/lobster', 'lobster-latin-400-normal.woff2')}) format('woff2'); }
+@font-face { font-family: FT; font-weight: 300 900; src: url(${font('@fontsource-variable/figtree', 'figtree-latin-wght-normal.woff2')}) format('woff2'); }
 @font-face { font-family: JB; font-weight: 100 800; src: url(${font('@fontsource-variable/jetbrains-mono', 'jetbrains-mono-latin-wght-normal.woff2')}) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 1200px; height: 630px; }
-body { position: relative; overflow: hidden; background: #0a0c0f; color: #e7ecf2; font-family: SG, sans-serif; padding: 70px 80px; }
-body::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(231,236,242,.10) 1.2px, transparent 1.3px); background-size: 34px 34px;
-  -webkit-mask-image: radial-gradient(ellipse at 80% 20%, #000 10%, transparent 75%); }
-body::after { content: ''; position: absolute; width: 760px; height: 760px; right: -260px; top: -340px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(110,240,180,.22), transparent 62%); }
+body { position: relative; overflow: hidden; background: #020b0d; color: #f2f7f8; font-family: FT, sans-serif; padding: 64px 80px; }
+/* the five-column grid lines and the beam of light from the site's hero */
+body::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 239px, rgba(255,255,255,.07) 239px 240px); }
+body::after { content: ''; position: absolute; top: -40px; right: 120px; width: 620px; height: 720px;
+  background: linear-gradient(180deg, rgba(150,240,248,.5), rgba(47,211,223,.12) 50%, transparent 88%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(30px); }
 .in { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
-.cmd { font: 500 22px JB, monospace; color: #8b95a3; }
-.cmd b { color: #6ef0b4; font-weight: 500; }
-h1 { font-size: 92px; line-height: 1; letter-spacing: -.035em; font-weight: 700; margin-top: 26px; }
-.role { margin-top: 22px; font: 600 26px JB, monospace; color: #6ef0b4; }
-.tag { margin-top: 22px; font-size: 30px; line-height: 1.35; color: #c3cad3; max-width: 900px; }
+.role { font: 500 22px JB, monospace; color: #2fd3df; letter-spacing: .14em; text-transform: uppercase; }
+h1 { font: 400 132px/1.05 LB, cursive; margin-top: 18px; text-shadow: 0 14px 50px rgba(0,0,0,.6); }
+.tag { margin-top: 20px; font-size: 31px; line-height: 1.35; color: #dce9eb; max-width: 880px; }
 .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.tools { display: flex; flex-wrap: wrap; gap: 10px; max-width: 800px; }
-.tools span { font: 500 17px JB, monospace; color: #c3cad3; border: 1px solid #262e39; background: rgba(17,21,27,.85); border-radius: 9px; padding: 7px 12px; }
-.url { font: 600 20px JB, monospace; color: #e7ecf2; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
-.url i { width: 10px; height: 10px; border-radius: 50%; background: #6ef0b4; box-shadow: 0 0 14px #6ef0b4; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; max-width: 820px; }
+.tools span { font: 500 17px JB, monospace; color: #dce9eb; border: 1px solid rgba(255,255,255,.14); background: rgba(4,23,26,.9); border-radius: 9px; padding: 7px 12px; }
+.url { font: 700 20px FT, sans-serif; color: #031417; white-space: nowrap; padding: 10px 18px; border-radius: 9px;
+  background: linear-gradient(180deg, #4fe3ee, #17b2be 55%, #0e909b); box-shadow: 0 10px 30px rgba(47,211,223,.3); }
 </style></head><body><div class="in">
-  <p class="cmd"><b>$</b> whoami</p>
+  <p class="role">${esc(s.role)} · ${esc(s.company)}</p>
   <h1>${esc(s.name)}</h1>
-  <p class="role">${esc(s.role)} @ ${esc(s.company)} · ${esc(s.track)}</p>
   <p class="tag">${esc(s.tagline)}</p>
   <div class="foot">
     <div class="tools">${tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-    <p class="url"><i></i>${esc(url)}</p>
+    <p class="url">${esc(url)}</p>
   </div>
 </div></body></html>`;
 }

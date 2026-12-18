@@ -1,0 +1,74 @@
+/* ─── Tools band between the hero and About (TechMarquee.jsx) ───────────────── */
+/* Still by default: both rows wrap, so every name can be read with JavaScript off or reduced motion. */
+.tm { position: relative; z-index: 1; max-width: 1920px; margin: 0 auto; padding: 30px 0; }
+.tm::before, .tm::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--line-2) 16%, rgba(var(--teal-rgb), 0.3) 50%, var(--line-2) 84%, transparent);
+}
+.tm::before { top: 0; }
+.tm::after { bottom: 0; }
+.tm-rows { display: grid; gap: 18px; }
+.tm-row { min-width: 0; }
+.tm-set {
+  list-style: none; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px;
+}
+.tm-plain .tm-set { gap: 8px 0; }
+.tm-set[aria-hidden='true'] { display: none; }
+
+.tm-chip {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 13px; white-space: nowrap;
+  border-radius: 12px; border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #072a2f, #041a1d);
+  color: var(--text-2); font: 600 15px/1.2 var(--font-sans);
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.tm-chip svg { flex: none; color: #e6f6f7; transition: color 0.3s ease, transform 0.35s var(--ease-spring); }
+.tm-gem { flex: none; width: 8px; height: 8px; margin: 6px; border-radius: 2px; rotate: 45deg; background: var(--teal); opacity: 0.85; }
+.tm-chip .brand-fallback { font-size: 12px; color: var(--teal); }
+
+.tm-word { display: inline-flex; align-items: center; white-space: nowrap; color: var(--text-3); font: 500 13px/1.2 var(--font-mono); letter-spacing: 0.04em; transition: color 0.3s ease; }
+/* The small diamond between names is drawn, not typed. */
+.tm-word::after { content: ''; flex: none; width: 5px; height: 5px; margin: 0 20px; rotate: 45deg; background: rgba(var(--teal-rgb), 0.5); }
+.tm-word:last-child::after { display: none; }
+html.js-motion .tm-word:last-child::after { display: block; }
+
+/* ─── Moving (JavaScript on, motion allowed) ───────────────────────────────── */
+html.js-motion .tm {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent);
+}
+/* --p (0 → 1) comes from data-scroll-progress: scrolling nudges the two rows apart. The row starts a little to the
+   left of the band so that nudge never uncovers an empty edge. */
+html.js-motion .tm-row { margin-left: -90px; translate: calc((var(--p, 0.5) - 0.5) * var(--tm-drift, -150px)) 0; }
+html.js-motion .tm-row.tm-back { --tm-drift: 150px; }
+html.js-motion .tm-track { display: flex; width: max-content; will-change: transform; animation: tm-slide 72s linear infinite; }
+html.js-motion .tm-back .tm-track { animation-duration: 96s; animation-direction: reverse; }
+html.js-motion .tm-set { flex: none; flex-wrap: nowrap; justify-content: flex-start; max-width: none; margin: 0; padding: 0 12px 0 0; }
+html.js-motion .tm-plain .tm-set { padding: 0; }
+html.js-motion .tm-set[aria-hidden='true'] { display: flex; }
+html.js-motion .tm-rest .tm-track { animation-play-state: paused; }
+@keyframes tm-slide { to { transform: translateX(-50%); } }
+
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .tm:hover .tm-track { animation-play-state: paused; }
+  .tm-chip:hover { color: #fff; border-color: rgba(var(--teal-rgb), 0.5); }
+  .tm-chip:hover svg { color: var(--teal); transform: translateY(-1px) scale(1.12); }
+  .tm-word:hover { color: var(--text); }
+}
+
+@media (max-width: 640px) {
+  .tm { padding: 22px 0; }
+  .tm-rows { gap: 14px; }
+  .tm-set { gap: 8px 10px; }
+  .tm-chip { padding: 8px 13px 8px 10px; gap: 8px; border-radius: 10px; font-size: 14px; }
+  .tm-chip svg { width: 18px; height: 18px; }
+  .tm-word { font-size: 12px; }
+  .tm-word::after { margin: 0 14px; }
+  html.js-motion .tm-row { margin-left: -40px; --tm-drift: -70px; }
+  html.js-motion .tm-row.tm-back { --tm-drift: 70px; }
+  html.js-motion .tm-set { padding-right: 10px; }
+  html.js-motion .tm-track { animation-duration: 60s; }
+  html.js-motion .tm-back .tm-track { animation-duration: 80s; }
+}

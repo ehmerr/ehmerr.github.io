@@ -1,0 +1,253 @@
+/* ─── Contact ──────────────────────────────────────────────────────────────── */
+/* Every loop here is paused until the section is on screen ([data-live], set in Contact.jsx),
+   and only exists under html.js-motion. Hover effects sit inside the mouse-only media query. */
+.contact { --floor-h: clamp(240px, 30vw, 380px); --cell: 72px; padding-bottom: clamp(96px, 12vw, 150px); }
+.contact > .wrap { position: relative; z-index: 1; }
+.contact .script { margin-bottom: 14px; text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 0 80px rgba(var(--teal-rgb), 0.36); }
+.contact .lede { font-size: 18px; max-width: 560px; margin-bottom: 40px; }
+
+/* Backdrop (decoration): a glow behind the title, and a grid floor that runs off to the horizon behind the cards. */
+.contact-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.contact-glow {
+  position: absolute; left: 50%; top: clamp(20px, 5vw, 70px); width: min(1100px, 130%); height: 440px; transform: translateX(-58%);
+  background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.2), rgba(var(--teal-rgb), 0.07) 55%, transparent);
+}
+.contact-horizon {
+  position: absolute; left: 50%; bottom: calc(var(--floor-h) * 0.7); width: min(1200px, 96%); height: 190px; transform: translate(-50%, 50%);
+  background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.24), transparent);
+}
+.contact-floor {
+  position: absolute; left: 50%; bottom: 0; width: min(1400px, 100%); height: var(--floor-h); transform: translateX(-50%);
+  perspective: 340px; perspective-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 27%, #000 72%, #000 84%, transparent 100%), linear-gradient(to right, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 27%, #000 72%, #000 84%, transparent 100%), linear-gradient(to right, transparent, #000 24%, #000 76%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+/* The floor itself: a flat sheet laid back in 3D. Only the grid inside it moves (one cell, then it repeats). */
+.contact-floor-plane { position: absolute; left: -70%; right: -70%; bottom: 0; height: 135%; transform-origin: 50% 100%; transform: rotateX(74deg); overflow: hidden; }
+.contact-floor-grid {
+  --c: rgba(var(--teal-rgb), 0.36);
+  position: absolute; left: 0; right: 0; top: calc(var(--cell) * -1); bottom: 0;
+  background-image: linear-gradient(to right, var(--c) 1px, transparent 1px), linear-gradient(to bottom, var(--c) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell); background-position: 50% 0;
+}
+/* The same floor again, brighter, seen only through a soft circle that follows the pointer (--mx --my come from data-spot on the section). */
+.contact-lit {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease;
+  -webkit-mask-image: radial-gradient(230px circle at var(--mx, 50%) var(--my, 100%), #000, transparent 72%);
+  mask-image: radial-gradient(230px circle at var(--mx, 50%) var(--my, 100%), #000, transparent 72%);
+}
+.contact-lit .contact-floor-grid { --c: rgba(190, 251, 255, 0.9); }
+.contact.spot-on .contact-lit { opacity: 1; }
+html.js-motion .contact-glow { animation: ct-breathe 9s ease-in-out infinite alternate paused; }
+html.js-motion .contact-horizon { animation: ct-breathe 7s -2s ease-in-out infinite alternate paused; }
+html.js-motion .contact-floor-grid { animation: ct-floor 4.5s linear infinite paused; }
+html.js-motion .contact[data-live] :is(.contact-glow, .contact-horizon, .contact-floor-grid) { animation-play-state: running; }
+@keyframes ct-breathe { from { opacity: 0.65; scale: 0.96; } to { opacity: 1; scale: 1.05; } }
+@keyframes ct-floor { to { transform: translateY(var(--cell)); } }
+
+/* Cards */
+.contact-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.contact-cards > li { display: flex; min-width: 0; }
+/* The tilt lives on this wrapper, so the card inside keeps its own hover lift. */
+.contact-tilt { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; border-radius: var(--radius); }
+.contact-tilt::after { /* teal light on the floor under the card */
+  content: ''; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -34px; height: 90px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.5), transparent); opacity: 0.4; transition: opacity 0.4s ease; pointer-events: none;
+}
+.contact-card {
+  position: relative; isolation: isolate; overflow: hidden; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  padding: 34px 20px 30px; border-radius: var(--radius);
+  background: rgba(120, 230, 240, 0.24); /* shows around .contact-face as the border */
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); transition: transform 0.4s var(--ease-out);
+}
+.contact-card::before { /* the border lights up next to the pointer */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.35s ease;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(214, 253, 255, 0.95), transparent 70%);
+}
+.contact-card.spot-on::before { opacity: 1; }
+/* A light that travels round the border: a big square with a cone of light, turning behind the face. */
+.contact-ring {
+  display: none; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 58%, rgba(205, 252, 255, 0.95) 79%, transparent 80%);
+}
+html.js-motion .contact-ring { display: block; animation: ct-spin 11s linear infinite paused; animation-delay: calc(var(--i, 0) * -3.6s); }
+html.js-motion .contact[data-live] .contact-ring { animation-play-state: running; }
+@keyframes ct-spin { to { rotate: 360deg; } }
+.contact-face { position: absolute; inset: 1.5px; border-radius: calc(var(--radius) - 1.5px); background: var(--stripes), var(--grad-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.contact-card > .spot-glow { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(190, 250, 255, 0.26), transparent 65%); }
+.contact-icon { position: relative; z-index: 1; flex: none; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); margin-bottom: 4px; }
+.contact-icon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); opacity: 0; }
+.contact-text { z-index: 1; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.contact-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.74); }
+.contact-value { font-size: 17px; font-weight: 600; color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+/* The link covers the whole card (the copy button sits above it). .contact-text is not positioned, so this fills .contact-card. */
+a.contact-value::after { content: ''; position: absolute; inset: 0; }
+a.contact-value:focus-visible { outline-color: #fff; }
+@supports selector(:has(a)) {
+  a.contact-value:focus-visible { outline: none; }
+  .contact-card:has(a.contact-value:focus-visible) { outline: 2px solid var(--teal); outline-offset: 4px; }
+}
+
+/* Copy button (added by JavaScript once the page is running) */
+.contact-copy {
+  position: absolute; z-index: 2; top: 12px; right: 12px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(2, 22, 25, 0.38); color: #fff; cursor: pointer;
+  transition: scale 0.3s var(--ease-spring);
+}
+.contact-copy:focus-visible { outline-color: #fff; }
+.contact-copy:active { scale: 0.9; }
+.contact-copy svg { grid-area: 1 / 1; transition: opacity 0.2s ease, scale 0.35s var(--ease-spring); }
+.contact-copy-b { opacity: 0; scale: 0.4; }
+.contact-copy-b path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.4s 0.1s var(--ease-out); }
+.contact-copy.is-done { border-color: rgba(255, 255, 255, 0.7); }
+.contact-copy.is-done .contact-copy-a { opacity: 0; scale: 0.4; }
+.contact-copy.is-done .contact-copy-b { opacity: 1; scale: 1; }
+.contact-copy.is-done .contact-copy-b path { stroke-dashoffset: 0; }
+.contact-copy-tip {
+  position: absolute; right: calc(100% + 8px); top: 50%; translate: 6px -50%; padding: 5px 10px; border-radius: 8px;
+  background: #fff; color: var(--ink); font: 600 13px/1.2 var(--font-sans); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, translate 0.3s var(--ease-out);
+}
+.contact-copy:focus-visible .contact-copy-tip, .contact-copy.is-done .contact-copy-tip, .contact-copy.is-failed .contact-copy-tip { opacity: 1; translate: 0 -50%; }
+html.js-motion .contact-copy { animation: ct-pop 0.5s var(--ease-spring) backwards; }
+@keyframes ct-pop { from { opacity: 0; scale: 0.5; } }
+
+/* Buttons */
+.contact-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 36px; }
+.contact-ctas .contact-cta { position: relative; transition: transform 0.3s var(--ease-out), filter 0.3s ease, translate 0.4s var(--ease-out); }
+.contact-ctas .contact-cta.magnet { transition: transform 0.3s var(--ease-out), filter 0.3s ease, translate 0.12s linear; }
+.contact-cta svg { transition: translate 0.35s var(--ease-spring); }
+.contact-cta::after { /* a band of light that crosses the button on hover */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%) no-repeat; background-size: 260% 100%; background-position: 120% 0;
+}
+.contact-cta.btn-white::after { background-image: linear-gradient(105deg, transparent 38%, rgba(var(--teal-rgb), 0.35) 50%, transparent 62%); }
+.contact-cta.btn-teal::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 34px 6px rgba(var(--teal-rgb), 0.55); opacity: 0.25; }
+html.js-motion .contact-cta.btn-teal::before { animation: ct-halo 3.6s ease-in-out infinite alternate paused; }
+html.js-motion .contact[data-live] .contact-cta.btn-teal::before { animation-play-state: running; }
+@keyframes ct-halo { from { opacity: 0.1; } to { opacity: 0.75; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card:hover { transform: translateY(-5px); }
+  .contact-tilt:hover::after { opacity: 1; }
+  .contact-copy:hover { scale: 1.08; }
+  .contact-copy:hover .contact-copy-tip { opacity: 1; translate: 0 -50%; }
+  .contact-cta:hover::after { background-position: -20% 0; transition: background-position 0.8s var(--ease-out); }
+  .contact-cta:hover svg { translate: 2px -2px; }
+  .contact-cta.is-down:hover svg { translate: 0 3px; }
+  html.js-motion .contact-card:hover .contact-icon::after { animation: ct-ping 1s var(--ease-out); }
+  html.js-motion .contact-card:hover .contact-icon.is-mail svg { animation: ct-mail 0.7s var(--ease-out); }
+  html.js-motion .contact-card:hover .contact-icon.is-phone svg { animation: ct-phone 0.8s ease-in-out; }
+  html.js-motion .contact-card:hover .contact-icon.is-pin svg { animation: ct-pin 0.8s var(--ease-out); }
+}
+@keyframes ct-ping { from { opacity: 0.8; scale: 1; } to { opacity: 0; scale: 1.75; } }
+@keyframes ct-mail { 35% { translate: 0 -5px; rotate: -7deg; } 70% { translate: 0 1px; rotate: 2deg; } }
+@keyframes ct-phone { 15% { rotate: -16deg; } 30% { rotate: 13deg; } 45% { rotate: -10deg; } 60% { rotate: 7deg; } 75% { rotate: -3deg; } }
+@keyframes ct-pin { 30% { translate: 0 -7px; } 55% { translate: 0 0; scale: 1.1 0.9; } 75% { translate: 0 -2px; scale: 1; } }
+
+/* ─── Footer ───────────────────────────────────────────────────────────────── */
+.footer { padding: 60px 0 48px; overflow: hidden; background: linear-gradient(180deg, transparent, rgba(2, 16, 19, 0.9)); }
+.footer::before { /* a little light spilling down from the top line */
+  content: ''; position: absolute; left: 50%; top: 0; width: min(900px, 100%); height: 150px; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.13), transparent); pointer-events: none;
+}
+.footer-line { position: absolute; left: 0; right: 0; top: 0; height: 1px; overflow: hidden; background: linear-gradient(90deg, var(--line), rgba(var(--teal-rgb), 0.4) 50%, var(--line)); }
+/* A streak of light that runs along the top edge: a strip twice as wide as the page, sliding by half its width. */
+html.js-motion .footer-line::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 200%; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 10%, rgba(210, 253, 255, 0.95) 24.6%, transparent 25%, transparent 60%, rgba(210, 253, 255, 0.95) 74.6%, transparent 75%);
+  animation: ft-line 10s linear infinite paused;
+}
+html.js-motion .footer[data-live] .footer-line::before { animation-play-state: running; }
+@keyframes ft-line { to { transform: translateX(0); } }
+
+.footer-cols { position: relative; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.3fr; gap: 32px; }
+.footer ul { list-style: none; margin: 0; padding: 0; }
+.footer-cols li { margin-bottom: 8px; }
+.footer-label { margin: 6px 0 16px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
+
+.footer-logo { display: inline-block; text-decoration: none; transition: scale 0.45s var(--ease-spring), rotate 0.45s var(--ease-spring); }
+.footer-brand .monogram { font-size: 46px; }
+.footer-role { margin: 10px 0 14px; color: var(--text-2); max-width: 260px; }
+.footer-status { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px; padding: 6px 13px 6px 11px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(4, 23, 26, 0.6); font-size: 12px; line-height: 1.4; color: var(--text-2); }
+.footer-dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px rgba(74, 222, 128, 0.7); }
+.footer-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid #4ade80; opacity: 0; }
+html.js-motion .footer-dot::after { animation: ft-ping 2.6s var(--ease-out) infinite paused; }
+html.js-motion .footer[data-live] .footer-dot::after { animation-play-state: running; }
+@keyframes ft-ping { 0% { opacity: 0.85; scale: 1; } 70%, 100% { opacity: 0; scale: 3.4; } }
+
+.footer-socials { display: flex; gap: 10px; }
+.footer-socials li { margin: 0; }
+.footer-socials a { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); color: var(--text-2); transition: transform 0.35s var(--ease-spring), filter 0.35s ease; }
+/* A teal disc with a dark copy of the icon, uncovered from the bottom up on hover. */
+.footer-social-fill, .footer-top-fill {
+  position: absolute; inset: -1px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--grad-btn); color: var(--ink); --bg: #2cc6d2; clip-path: circle(0% at 50% 100%); transition: clip-path 0.45s var(--ease-out);
+}
+
+.footer-link { display: inline-flex; align-items: baseline; gap: 12px; padding: 2px 0; color: var(--text-2); text-decoration: none; text-transform: capitalize; }
+.footer-num { font-size: 11px; letter-spacing: 0.04em; color: var(--text-3); }
+.footer-link-text { position: relative; transition: translate 0.35s var(--ease-out); }
+.footer-link-text::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--teal); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.4s var(--ease-out); }
+.footer-link-out { align-self: center; margin-left: -6px; color: var(--teal); opacity: 0; translate: -6px 4px; transition: opacity 0.25s ease, translate 0.35s var(--ease-out); }
+.footer-link:focus-visible { color: #fff; }
+.footer-link:focus-visible .footer-link-text::after { transform: scaleX(1); transform-origin: 0 50%; }
+
+.footer-end { display: flex; flex-direction: column; align-items: flex-end; gap: 18px; text-align: right; }
+.footer-top { display: inline-flex; align-items: center; gap: 12px; color: #fff; font-weight: 600; text-decoration: none; }
+.footer-top-orb { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); overflow: hidden; }
+.footer-top-arrow { display: grid; place-items: center; transition: translate 0.45s var(--ease-out); }
+.footer-top-fill .footer-top-arrow { translate: 0 30px; }
+html.js-motion .footer-top.is-launching .footer-top-orb { animation: ft-launch 0.9s var(--ease-out); }
+@keyframes ft-launch {
+  12% { translate: 0 4px; scale: 1.08 0.9; opacity: 1; }
+  45% { translate: 0 -64px; scale: 0.9 1.12; opacity: 0; }
+  46% { translate: 0 22px; scale: 1; opacity: 0; }
+}
+.footer-note { margin: 0; color: var(--text-3); font-size: 12px; line-height: 1.6; max-width: 270px; }
+.footer-caret { display: inline-block; width: 7px; height: 1.05em; margin-left: 6px; vertical-align: -2px; background: rgba(var(--teal-rgb), 0.85); }
+html.js-motion .footer[data-live] .footer-caret { animation: ft-blink 1.1s steps(1) infinite; }
+@keyframes ft-blink { 50% { opacity: 0; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-logo:hover { scale: 1.08; rotate: -5deg; }
+  .footer-socials a:hover { transform: translateY(-3px); filter: drop-shadow(0 8px 14px rgba(var(--teal-rgb), 0.4)); }
+  .footer-socials a:hover .footer-social-fill, .footer-top:hover .footer-top-fill { clip-path: circle(130% at 50% 100%); }
+  .footer-link:hover { color: #fff; }
+  .footer-link:hover .footer-num { color: var(--teal); }
+  .footer-link:hover .footer-link-text { translate: 4px 0; }
+  .footer-link:hover .footer-link-text::after { transform: scaleX(1); transform-origin: 0 50%; }
+  .footer-link:hover .footer-link-out { opacity: 1; translate: 4px 0; }
+  .footer-top:hover .footer-top-orb > .footer-top-arrow { translate: 0 -30px; }
+  .footer-top:hover .footer-top-fill .footer-top-arrow { translate: 0 0; }
+}
+
+/* ─── Smaller screens ──────────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .footer-cols { grid-template-columns: 1fr 1fr; }
+  .footer-end { align-items: flex-start; text-align: left; }
+}
+
+@media (max-width: 899px) {
+  .footer { padding-bottom: 92px; } /* room for the pill bar */
+  .contact-cards { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* Phones: each card becomes one row (icon, then label over value), so all three fit on one screen. */
+@media (max-width: 640px) {
+  .contact-card { flex-direction: row; align-items: center; gap: 14px; padding: 16px 62px 16px 16px; text-align: left; }
+  .contact-icon { width: 46px; height: 46px; margin: 0; }
+  .contact-text { align-items: flex-start; gap: 3px; }
+  .contact-label { font-size: 11px; }
+  .contact-value { font-size: 16px; }
+  .contact-copy { top: 50%; right: 12px; width: 40px; height: 40px; margin-top: -20px; }
+  .contact-tilt::after { bottom: -22px; height: 60px; }
+  .contact { --cell: 52px; }
+}
+
+@media (max-width: 600px) {
+  .footer-cols { grid-template-columns: 1fr 1fr; }
+  .footer-brand, .footer-end { grid-column: 1 / -1; }
+}
